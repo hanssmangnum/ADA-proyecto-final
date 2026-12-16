@@ -13,7 +13,8 @@ public class PanelTipos extends JComponent {
     public PanelTipos() {
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         addMouseListener(new MouseAdapter() {
-            @Override public void mouseClicked(MouseEvent e) {
+            @Override public void mouseReleased(MouseEvent e) {
+                if (!contains(e.getPoint())) return;
                 int i = (e.getY() - 4) / FILA;
                 if (i >= 0 && i < TipoRequerimiento.values().length) { sel = i; repaint(); }
             }

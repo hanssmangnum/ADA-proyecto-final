@@ -14,7 +14,8 @@ public class MenuLateral extends JComponent {
     public MenuLateral(IntConsumer alElegir) {
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         addMouseListener(new MouseAdapter() {
-            @Override public void mouseClicked(MouseEvent e) {
+            @Override public void mouseReleased(MouseEvent e) {
+                if (!contains(e.getPoint())) return;
                 int y0 = (getHeight() - FILA * 4) / 2;
                 int i = (e.getY() - y0) / FILA;
                 if (e.getY() >= y0 && i >= 0 && i < 4) alElegir.accept(i);

@@ -19,7 +19,8 @@ public class Segmentado extends JComponent {
         zonas = new Rectangle[ops.length];
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         addMouseListener(new MouseAdapter() {
-            @Override public void mouseClicked(MouseEvent e) {
+            @Override public void mouseReleased(MouseEvent e) {
+                if (!contains(e.getPoint())) return;
                 for (int i = 0; i < zonas.length; i++) {
                     if (zonas[i] != null && zonas[i].contains(e.getPoint())) { Segmentado.this.sel = i; repaint(); alCambiar.accept(i); return; }
                 }

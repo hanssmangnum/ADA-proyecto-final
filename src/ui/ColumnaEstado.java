@@ -26,7 +26,7 @@ public class ColumnaEstado extends JPanel {
         this.idx = idx; this.e = Estilo.de(est); this.vacio = vacio;
         setOpaque(false);
         addMouseListener(new MouseAdapter() {
-            @Override public void mouseClicked(MouseEvent ev) { if (getWidth() < UMBRAL) alClicCerrada.accept(idx); }
+            @Override public void mouseReleased(MouseEvent ev) { if (getWidth() < UMBRAL && contains(ev.getPoint())) alClicCerrada.accept(idx); }
         });
     }
 

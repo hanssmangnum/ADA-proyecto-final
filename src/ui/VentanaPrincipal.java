@@ -143,7 +143,8 @@ public class VentanaPrincipal extends JFrame {
               addMouseListener(new java.awt.event.MouseAdapter() {
                   @Override public void mouseEntered(java.awt.event.MouseEvent e) { encima = true; repaint(); }
                   @Override public void mouseExited(java.awt.event.MouseEvent e) { encima = false; repaint(); }
-                  @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                  @Override public void mouseReleased(java.awt.event.MouseEvent e) {
+                      if (!contains(e.getPoint())) return;
                       if (tipo == 0) setExtendedState(ICONIFIED);
                       else if (tipo == 1) alternarMaximizada();
                       else dispose();

@@ -17,7 +17,8 @@ public class Listones extends JComponent {
         this.tablero = tablero;
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         addMouseListener(new MouseAdapter() {
-            @Override public void mouseClicked(MouseEvent e) {
+            @Override public void mouseReleased(MouseEvent e) {
+                if (!contains(e.getPoint())) return;
                 for (int i = 3; i >= 0; i--) if (formas[i] != null && formas[i].contains(e.getPoint())) { alElegir.accept(i); return; }
             }
         });

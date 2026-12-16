@@ -1,0 +1,5 @@
+Poner aquí los 3 archivos de la fuente Oxanium (gratis, licencia OFL, https://fonts.google.com/specimen/Oxanium):
+  Oxanium-Regular.ttf
+  Oxanium-SemiBold.ttf
+  Oxanium-Bold.ttf
+Si no están, la interfaz usa Segoe UI y funciona igual (solo cambia la letra).

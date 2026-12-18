@@ -5,7 +5,7 @@ import logica.AdaptadorGestor;
 import logica.GestorSoporte;
 import logica.ServicioSoporte;
 
-/** Arranque. Para usar el motor real, cambiar la línea del servicio (ver README). */
+/** Arranque: crea el motor (GestorSoporte), lo conecta con el adaptador y abre la ventana. */
 public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {

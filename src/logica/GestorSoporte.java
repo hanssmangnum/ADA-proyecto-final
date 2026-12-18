@@ -94,20 +94,50 @@ public class GestorSoporte {
         pendientes++;
     }
 
-    public void listarTodas(){
-        if(totalRegistradas == 0){
-            System.out.println("No existen solicitudes registradas en el sistema");
-            return;
+    /** Ver todas las solicitudes ordenadas por id: recorrido inorden del árbol. */
+    public Solicitud[] obtenerOrdenadas(boolean ascendente) {
+        return arbol.recorrerInOrden(ascendente);
+    }
+
+    /**
+     * Solicitudes de un estado.
+     * Pendientes: en orden de atención, recorriendo la cola (la misma que usa atenderSiguiente).
+     * Los demás estados ya salieron de la cola, así que se filtran del árbol (ordenadas por id).
+     */
+    public Solicitud[] obtenerPorEstado(EstadoSolicitud estado) {
+        if (estado == EstadoSolicitud.PENDIENTE) {
+            return cola.pendientesEnOrden();
         }
-        arbol.mostrarInOrder();
+        return arbol.recorrerPorEstado(estado);
+    }
+
+    /** El id que se asignará a la próxima solicitud. */
+    public int getSiguienteId() { return siguienteId; }
+
+    public int getTotalRegistradas() { return totalRegistradas; }
+    public int getPendientes() { return pendientes; }
+    public int getEnAtencion() { return enAtencion; }
+    public int getResueltas() { return resueltas; }
+    public int getCanceladas() { return canceladas; }
+
+    // ---- Versiones de consola (MenuConsola): imprimen lo mismo que devuelven los métodos de arriba ----
+
+    public void listarTodas(){
+        imprimir(obtenerOrdenadas(true));
     }
 
     public void listarPorEstado(EstadoSolicitud estado){
-        if(totalRegistradas == 0){
+        imprimir(obtenerPorEstado(estado));
+    }
+
+    private void imprimir(Solicitud[] solicitudes) {
+        if (totalRegistradas == 0) {
             System.out.println("No existen solicitudes registradas en el sistema");
             return;
         }
-        arbol.mostrarPorEstado(estado);
+        for (int i = 0; i < solicitudes.length; i++) {
+            System.out.println(solicitudes[i]);
+        }
     }
 
     public void mostrarResumen(){

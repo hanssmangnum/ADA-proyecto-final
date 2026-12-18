@@ -3,7 +3,9 @@ package ui;
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Dibujo a mano: sombras, sombras internas, diagonales y texto. */
 public final class Pintura {
@@ -86,10 +88,14 @@ public final class Pintura {
     }
 
     public static int ancho(Font f, String s) {
-        return new Canvas().getFontMetrics(f).stringWidth(s);
+        return fm(f).stringWidth(s);
     }
 
-    public static FontMetrics fm(Font f) { return new Canvas().getFontMetrics(f); }
+    // Métricas de letra reutilizadas: medir texto pasa varias veces por cuadro.
+    private static final Canvas LIENZO = new Canvas();
+    private static final Map<Font, FontMetrics> METRICAS = new HashMap<>();
+
+    public static FontMetrics fm(Font f) { return METRICAS.computeIfAbsent(f, LIENZO::getFontMetrics); }
 
     /** Parte un texto en líneas que caben en el ancho dado. */
     public static List<String> ajustar(String s, FontMetrics fm, int ancho) {
@@ -112,8 +118,4 @@ public final class Pintura {
         return r;
     }
 
-    public static Color mezcla(Color a, Color b, double t) {
-        return new Color((int) (a.getRed() + (b.getRed() - a.getRed()) * t), (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t), (int) (a.getAlpha() + (b.getAlpha() - a.getAlpha()) * t));
-    }
 }

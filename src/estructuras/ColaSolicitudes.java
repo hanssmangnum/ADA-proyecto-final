@@ -1,4 +1,5 @@
 package estructuras;
+import modelo.EstadoSolicitud;
 import modelo.Solicitud;
 
 public class ColaSolicitudes {
@@ -41,5 +42,27 @@ public class ColaSolicitudes {
         }
         tamano--;
         return aux;
+    }
+
+    /**
+     * Recorre la cola del frente al fin SIN sacar nada y devuelve las pendientes en orden de atención (FIFO), O(n).
+     * Las canceladas siguen en la cola hasta que atenderSiguiente las descarta, por eso se filtra por estado.
+     */
+    public Solicitud[] pendientesEnOrden() {
+        int cantidad = 0;
+        for (NodoCola actual = frente; actual != null; actual = actual.siguiente) {
+            if (actual.solicitud.getEstado() == EstadoSolicitud.PENDIENTE) {
+                cantidad++;
+            }
+        }
+        Solicitud[] resultado = new Solicitud[cantidad];
+        int i = 0;
+        for (NodoCola actual = frente; actual != null; actual = actual.siguiente) {
+            if (actual.solicitud.getEstado() == EstadoSolicitud.PENDIENTE) {
+                resultado[i] = actual.solicitud;
+                i++;
+            }
+        }
+        return resultado;
     }
 }

@@ -28,8 +28,6 @@ public class Aviso extends JComponent {
         repaint();
     }
 
-    public String ultimoTexto() { return texto; }
-
     @Override public boolean contains(int x, int y) { return false; }
 
     @Override protected void paintComponent(Graphics g) {

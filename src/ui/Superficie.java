@@ -18,8 +18,6 @@ public class Superficie extends JPanel {
         setOpaque(false);
     }
 
-    public void setFondo(Color c) { fondo = c; repaint(); }
-
     @Override protected void paintComponent(Graphics g) {
         Graphics2D g2 = Pintura.g2(g);
         int h = getHeight() - (modo == Modo.SOMBRA ? PIE : 0);

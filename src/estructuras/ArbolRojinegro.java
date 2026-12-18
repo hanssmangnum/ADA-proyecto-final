@@ -1,10 +1,13 @@
 package estructuras;
 import modelo.Solicitud;
 import excepciones.SoporteExcepcion;
+import modelo.EstadoSolicitud;
 
 public class ArbolRojinegro {
     private final NodoARN NIL;
     private NodoARN raiz;
+    private int tamano;
+    private int posicion; // siguiente casilla libre mientras se llena un arreglo en un recorrido
 
     public ArbolRojinegro() {
         this.NIL = new NodoARN(null);
@@ -106,6 +109,7 @@ public class ArbolRojinegro {
         z.color = ColorNodo.ROJO;
 
         balancearInsercion(z);
+        tamano++;
     }
 
     private void balancearInsercion(NodoARN z){
@@ -152,29 +156,56 @@ public class ArbolRojinegro {
         raiz.color = ColorNodo.NEGRO;
     }
 
-    public void mostrarInOrder(){
-        recorrerInOrder(raiz);
+    /**
+     * Recorrido inorden: devuelve todas las solicitudes ordenadas por id, O(n).
+     * Ascendente: izquierdo, nodo, derecho. Descendente: derecho, nodo, izquierdo.
+     */
+    public Solicitud[] recorrerInOrden(boolean ascendente) {
+        Solicitud[] resultado = new Solicitud[tamano];
+        posicion = 0;
+        llenarInOrden(raiz, ascendente, null, resultado);
+        return resultado;
     }
 
-    private void recorrerInOrder(NodoARN nodo){
-        if(nodo != NIL){
-            recorrerInOrder(nodo.izquierdo);
-            System.out.println(nodo.solicitud);
-            recorrerInOrder(nodo.derecho);
+    /** Recorrido inorden que solo guarda las solicitudes del estado dado (ordenadas por id), O(n). */
+    public Solicitud[] recorrerPorEstado(EstadoSolicitud estado) {
+        Solicitud[] resultado = new Solicitud[contarPorEstado(raiz, estado)];
+        posicion = 0;
+        llenarInOrden(raiz, true, estado, resultado);
+        return resultado;
+    }
+
+    /** Si filtro es null se guardan todas; si no, solo las de ese estado. */
+    private void llenarInOrden(NodoARN nodo, boolean ascendente, EstadoSolicitud filtro, Solicitud[] destino) {
+        if (nodo == NIL) {
+            return;
+        }
+        if (ascendente) {
+            // izquierdo -> nodo -> derecho: de menor a mayor id
+            llenarInOrden(nodo.izquierdo, ascendente, filtro, destino);
+            guardar(nodo, filtro, destino);
+            llenarInOrden(nodo.derecho, ascendente, filtro, destino);
+        } else {
+            // derecho -> nodo -> izquierdo: de mayor a menor id
+            llenarInOrden(nodo.derecho, ascendente, filtro, destino);
+            guardar(nodo, filtro, destino);
+            llenarInOrden(nodo.izquierdo, ascendente, filtro, destino);
         }
     }
 
-    public void mostrarPorEstado(modelo.EstadoSolicitud estadoBuscado){
-        recorrerPorEstado(raiz, estadoBuscado);
+    /** Guarda la solicitud del nodo en la siguiente casilla libre, si pasa el filtro. */
+    private void guardar(NodoARN nodo, EstadoSolicitud filtro, Solicitud[] destino) {
+        if (filtro == null || nodo.solicitud.getEstado() == filtro) {
+            destino[posicion] = nodo.solicitud;
+            posicion++;
+        }
     }
 
-    private void recorrerPorEstado(NodoARN nodo, modelo.EstadoSolicitud estadoBuscado){
-        if(nodo != NIL){
-            recorrerPorEstado(nodo.izquierdo, estadoBuscado);
-            if(nodo.solicitud.getEstado() == estadoBuscado){
-                System.out.println(nodo.solicitud);
-            }
-            recorrerPorEstado(nodo.derecho, estadoBuscado);
+    private int contarPorEstado(NodoARN nodo, EstadoSolicitud estado) {
+        if (nodo == NIL) {
+            return 0;
         }
+        int propio = nodo.solicitud.getEstado() == estado ? 1 : 0;
+        return contarPorEstado(nodo.izquierdo, estado) + propio + contarPorEstado(nodo.derecho, estado);
     }
 }

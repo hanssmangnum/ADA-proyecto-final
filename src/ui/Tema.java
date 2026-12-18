@@ -56,8 +56,6 @@ public final class Tema {
         }
     }
 
-    public static boolean hayOxanium() { cargar(); return oxanium; }
-
     public static Font f(float tam, int peso) {
         cargar();
         return base[peso].deriveFont(tam);

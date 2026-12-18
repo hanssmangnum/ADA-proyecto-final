@@ -41,7 +41,6 @@ public class Campo extends JPanel {
     public String getTexto() { return texto.getText(); }
     public void setTexto(String s) { texto.setText(s); }
     public void setError(boolean e) { error = e; repaint(); }
-    public JTextComponent campo() { return texto; }
 
     @Override public Dimension getPreferredSize() {
         Dimension d = super.getPreferredSize();

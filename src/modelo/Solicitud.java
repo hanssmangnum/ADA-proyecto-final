@@ -4,10 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import excepciones.SoporteExcepcion;
 
-/**
- * Misma clase del motor del equipo, pero con los getters que la interfaz necesita.
- * Al conectar el motor real, solo hay que agregarle estos getters a SU Solicitud.
- */
+/** Clase del motor del equipo, con los getters que la interfaz necesita para mostrar cada solicitud. */
 public class Solicitud {
     private final int id;
     private final LocalDateTime fechaHoraRegistro;
@@ -26,10 +23,10 @@ public class Solicitud {
     }
 
     public int getId() { return id; }
-    public LocalDateTime getFechaHoraRegistro() { return fechaHoraRegistro; }   // NUEVO
-    public String getSolicitante() { return solicitante; }                      // NUEVO
-    public TipoRequerimiento getTipo() { return tipo; }                         // NUEVO
-    public String getDescripcion() { return descripcion; }                      // NUEVO
+    public LocalDateTime getFechaHoraRegistro() { return fechaHoraRegistro; }
+    public String getSolicitante() { return solicitante; }
+    public TipoRequerimiento getTipo() { return tipo; }
+    public String getDescripcion() { return descripcion; }
     public EstadoSolicitud getEstado() { return estado; }
 
     public boolean estaCerrada() {

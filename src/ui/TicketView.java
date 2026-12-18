@@ -31,7 +31,18 @@ public class TicketView extends JComponent implements Pila.AlturaPorAncho {
     private Font fSub() { return Tema.f(12, Tema.REGULAR); }
     private Font fDesc() { return Tema.f(13, Tema.REGULAR); }
 
+    // Medir parte el texto en líneas: es caro, así que se guarda la última medida por ancho.
+    private int medidoAncho = -1;
+    private Medidas medido;
+
     private Medidas medir(int W) {
+        if (W == medidoAncho) return medido;
+        medido = calcularMedidas(W);
+        medidoAncho = W;
+        return medido;
+    }
+
+    private Medidas calcularMedidas(int W) {
         Medidas m = new Medidas();
         FontMetrics fn = Pintura.fm(fNom()), fs = Pintura.fm(fSub()), fd = Pintura.fm(fDesc());
         int bodyW = W - ST - 12 - 10;
@@ -80,14 +91,15 @@ public class TicketView extends JComponent implements Pila.AlturaPorAncho {
         Pintura.sombra(g2, card, e.sombra, 4, 4);
         g2.setColor(e.fondo);
         g2.fill(card);
-        g2.setClip(card);
+        Shape recorteAnterior = g2.getClip(); // el del scroll: no se puede perder
+        g2.clip(card);
         g2.setColor(fondoPanel);
         g2.fill(new Ellipse2D.Double(ST - 8, -7, 14, 14));
         g2.fill(new Ellipse2D.Double(ST - 8, m.h - 7, 14, 14));
         g2.setColor(e.linea);
         g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[]{5f, 4f}, 0f));
         g2.draw(new Line2D.Double(ST - 1, 8, ST - 1, m.h - 8));
-        g2.setClip(null);
+        g2.setClip(recorteAnterior);
 
         FontMetrics fn = g2.getFontMetrics(fNom());
         Pintura.texto(g2, Textos.id(s.getId()), fNom(), e.txt, 10, m.headBottom / 2f + fn.getAscent() / 2f - 2);

@@ -13,6 +13,7 @@ public class VistaNueva extends JPanel implements Pantalla {
     private final Campo cNombre = new Campo("Nombre o código", 1);
     private final Campo cDesc = new Campo("Describe el problema", 4);
     private final PanelTipos tipos = new PanelTipos();
+    private final JLabel proximoId = new JLabel();
     private final JPanel ranura = new JPanel(new Pila(0, 9999));
     private Solicitud ultimo;
 
@@ -26,6 +27,13 @@ public class VistaNueva extends JPanel implements Pantalla {
         JPanel izq = new JPanel();
         izq.setOpaque(false);
         izq.setLayout(new BoxLayout(izq, BoxLayout.Y_AXIS));
+        // Próximo ID: solo se muestra, lo asigna el motor.
+        izq.add(etiqueta("ID de la solicitud a registrar"));
+        proximoId.setFont(Tema.f(40, Tema.NEGRITA));
+        proximoId.setForeground(Tema.NEGRO);
+        proximoId.setAlignmentX(0f);
+        izq.add(proximoId);
+        izq.add(Box.createVerticalStrut(10));
         izq.add(etiqueta("Solicitante"));
         izq.add(fila(cNombre));
         izq.add(Box.createVerticalStrut(14));
@@ -53,7 +61,10 @@ public class VistaNueva extends JPanel implements Pantalla {
         c.gridx = 1; c.weightx = 1.1; c.insets = new Insets(0, 17, 0, 0);
         add(der, c);
         pintarUltimo();
+        actualizarProximoId();
     }
+
+    private void actualizarProximoId() { proximoId.setText(Textos.id(srv.siguienteId())); }
 
     private static JLabel etiqueta(String t) {
         JLabel l = new JLabel(t);
@@ -82,6 +93,7 @@ public class VistaNueva extends JPanel implements Pantalla {
             cNombre.setTexto(""); cDesc.setTexto("");
             aviso.mostrar("Solicitud " + Textos.id(ultimo.getId()) + " registrada.", false);
             pintarUltimo();
+            actualizarProximoId();
         } catch (SoporteExcepcion ex) {
             aviso.mostrar(ex.getMessage(), true);
         }
@@ -93,5 +105,5 @@ public class VistaNueva extends JPanel implements Pantalla {
         ranura.revalidate(); ranura.repaint();
     }
 
-    @Override public void mostrar() { revalidate(); repaint(); }
+    @Override public void mostrar() { actualizarProximoId(); revalidate(); repaint(); }
 }

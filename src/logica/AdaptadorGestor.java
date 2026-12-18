@@ -8,11 +8,11 @@ import modelo.Solicitud;
 import modelo.TipoRequerimiento;
 
 /**
- * Puente entre la interfaz y el GestorSoporte del equipo, SIN modificar el motor.
- * Las operaciones que el motor ya devuelve (registrar, consultar, atender, resolver, cancelar) pasan directo.
- * El motor solo IMPRIME sus listados, así que aquí se arman consultando id por id (1, 2, 3...).
- * ES PROVISIONAL: cuando el motor tenga listarPorEstado/listarOrdenadas/resumen que devuelvan datos,
- * se reemplazan los tres métodos marcados y se borra el recorrido por ids.
+ * Puente entre la interfaz y el GestorSoporte del equipo.
+ * Todo pasa directo al motor:
+ * - todas por id y los estados en atención/resuelta/cancelada: recorrido inorden del árbol rojinegro;
+ * - las pendientes: recorrido de la cola, en orden de atención;
+ * - el resumen: contadores del gestor.
  */
 public class AdaptadorGestor implements ServicioSoporte {
     private final GestorSoporte motor;
@@ -20,46 +20,24 @@ public class AdaptadorGestor implements ServicioSoporte {
     public AdaptadorGestor(GestorSoporte motor) { this.motor = motor; }
 
     @Override public Solicitud registrar(String s, TipoRequerimiento t, String d) throws SoporteExcepcion { return motor.registrarSolicitud(s, t, d); }
+    @Override public int siguienteId() { return motor.getSiguienteId(); }
     @Override public Solicitud consultarPorId(int id) throws SoporteExcepcion { return motor.consultarPorId(id); }
     @Override public Solicitud atenderSiguiente() throws SoporteExcepcion { return motor.atenderSiguiente(); }
     @Override public void resolver(int id) throws SoporteExcepcion { motor.resolverSolicitud(id); }
     @Override public void cancelar(int id) throws SoporteExcepcion { motor.cancelarSolicitud(id); }
 
-    // ---- PROVISIONAL (reemplazar cuando el motor devuelva listas) ----
-    private List<Solicitud> todasPorId() {
-        List<Solicitud> r = new ArrayList<>();
-        for (int id = 1; ; id++) {
-            try { r.add(motor.consultarPorId(id)); }
-            catch (SoporteExcepcion e) { break; }   // los ids del motor son consecutivos desde 1
-        }
+    // El motor devuelve arreglos (sin librerías); aquí solo se pasan a List porque la interfaz Swing trabaja con List.
+    private static List<Solicitud> comoLista(Solicitud[] arreglo) {
+        List<Solicitud> r = new ArrayList<>(arreglo.length);
+        for (Solicitud s : arreglo) r.add(s);
         return r;
     }
 
-    @Override public List<Solicitud> listarPorEstado(EstadoSolicitud estado) {
-        List<Solicitud> r = new ArrayList<>();
-        for (Solicitud s : todasPorId()) if (s.getEstado() == estado) r.add(s);
-        return r;
-    }
-
-    @Override public List<Solicitud> listarOrdenadas(boolean ascendente) {
-        List<Solicitud> t = todasPorId();
-        if (ascendente) return t;
-        List<Solicitud> r = new ArrayList<>();
-        for (int i = t.size() - 1; i >= 0; i--) r.add(t.get(i));
-        return r;
-    }
+    @Override public List<Solicitud> listarPorEstado(EstadoSolicitud estado) { return comoLista(motor.obtenerPorEstado(estado)); }
+    @Override public List<Solicitud> listarOrdenadas(boolean ascendente) { return comoLista(motor.obtenerOrdenadas(ascendente)); }
 
     @Override public Resumen resumen() {
-        int p = 0, a = 0, re = 0, c = 0;
-        List<Solicitud> t = todasPorId();
-        for (Solicitud s : t) {
-            switch (s.getEstado()) {
-                case PENDIENTE: p++; break;
-                case EN_ATENCION: a++; break;
-                case RESUELTA: re++; break;
-                default: c++;
-            }
-        }
-        return new Resumen(t.size(), p, a, re, c);
+        return new Resumen(motor.getTotalRegistradas(), motor.getPendientes(), motor.getEnAtencion(),
+                motor.getResueltas(), motor.getCanceladas());
     }
 }

@@ -17,7 +17,8 @@ public class VistaAtencion extends JPanel implements Pantalla {
     private final Tablero tablero;
     private final Listones listones;
     private int ini = 0;
-    private Timer anim;
+    private Animacion anim;
+    private static final int DURACION_PANELES = 320;
 
     public VistaAtencion(ServicioSoporte srv, Aviso aviso) {
         super(new BorderLayout());
@@ -33,8 +34,6 @@ public class VistaAtencion extends JPanel implements Pantalla {
         fijarPesos();
     }
 
-    public int primeraAbierta() { return ini; }
-
     private void fijarPesos() {
         for (int i = 0; i < 4; i++) tablero.pesos[i] = (i == ini || i == ini + 1) ? 10 : 1;
     }
@@ -42,18 +41,21 @@ public class VistaAtencion extends JPanel implements Pantalla {
     /** Elegir pestaña k: se abren k y k+1 (Resueltas/Canceladas abren con la anterior). */
     public void elegir(int k) {
         ini = k <= 1 ? 0 : k - 1;
-        if (anim != null) anim.stop();
-        anim = new Timer(16, e -> {
-            boolean listo = true;
-            for (int i = 0; i < 4; i++) {
-                double meta = (i == ini || i == ini + 1) ? 10 : 1;
-                double d = meta - tablero.pesos[i];
-                if (Math.abs(d) > 0.02) { tablero.pesos[i] += d * 0.22; listo = false; } else tablero.pesos[i] = meta;
-            }
+        if (anim != null) anim.detener();
+        double[] desde = tablero.pesos.clone();
+        double[] hasta = new double[4];
+        for (int i = 0; i < 4; i++) hasta[i] = (i == ini || i == ini + 1) ? 10 : 1;
+        // Cada columna se congela como imagen ya acomodada a su ancho final: durante la animación nada se reacomoda.
+        double[][] fin = Tablero.celdas(tablero.getWidth(), hasta);
+        for (int i = 0; i < 4; i++) cols[i].prepararFoto((int) fin[i][1] - 8, tablero.getHeight() - 16);
+        // Por tiempo: cada cuadro calcula el ancho exacto que toca, aunque el anterior llegue tarde.
+        anim = new Animacion(DURACION_PANELES, t -> {
+            for (int i = 0; i < 4; i++) tablero.pesos[i] = desde[i] + (hasta[i] - desde[i]) * t;
             tablero.revalidate(); tablero.repaint(); listones.repaint();
-            if (listo) ((Timer) e.getSource()).stop();
+        }).alTerminar(() -> {
+            for (ColumnaEstado c : cols) c.soltarFoto();
         });
-        anim.start();
+        anim.iniciar();
     }
 
     /** Sin animación (para capturas y pruebas). */
@@ -66,15 +68,16 @@ public class VistaAtencion extends JPanel implements Pantalla {
     @Override public void mostrar() {
         for (int i = 0; i < 4; i++) {
             final int col = i;
-            cols[i].cargar(srv.listarPorEstado(EstadoSolicitud.values()[i]), s -> botones(col, s));
+            cols[i].cargar(srv.listarPorEstado(EstadoSolicitud.values()[i]), (s, primera) -> botones(col, s, primera));
         }
         revalidate(); repaint();
     }
 
-    private List<Boton> botones(int col, Solicitud s) {
+    /** Pendientes: solo la primera (la que sigue en la cola) se puede atender; todas se pueden cancelar. */
+    private List<Boton> botones(int col, Solicitud s, boolean primera) {
         List<Boton> b = new ArrayList<>();
         if (col == 0) {
-            b.add(Boton.atender(() -> accion(() -> { Solicitud t = srv.atenderSiguiente(); return Textos.id(t.getId()) + " pasó a en atención."; })));
+            if (primera) b.add(Boton.atender(() -> accion(() -> { Solicitud t = srv.atenderSiguiente(); return Textos.id(t.getId()) + " pasó a en atención."; })));
             b.add(Boton.cancelar(() -> accion(() -> { srv.cancelar(s.getId()); return Textos.id(s.getId()) + " fue cancelada."; })));
         } else if (col == 1) {
             b.add(Boton.resolver(() -> accion(() -> { srv.resolver(s.getId()); return Textos.id(s.getId()) + " quedó resuelta."; })));

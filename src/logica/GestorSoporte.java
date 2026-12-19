@@ -94,16 +94,10 @@ public class GestorSoporte {
         pendientes++;
     }
 
-    /** Ver todas las solicitudes ordenadas por id: recorrido inorden del árbol. */
     public Solicitud[] obtenerOrdenadas(boolean ascendente) {
         return arbol.recorrerInOrden(ascendente);
     }
 
-    /**
-     * Solicitudes de un estado.
-     * Pendientes: en orden de atención, recorriendo la cola (la misma que usa atenderSiguiente).
-     * Los demás estados ya salieron de la cola, así que se filtran del árbol (ordenadas por id).
-     */
     public Solicitud[] obtenerPorEstado(EstadoSolicitud estado) {
         if (estado == EstadoSolicitud.PENDIENTE) {
             return cola.pendientesEnOrden();

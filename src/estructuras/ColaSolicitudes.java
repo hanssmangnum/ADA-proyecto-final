@@ -44,10 +44,6 @@ public class ColaSolicitudes {
         return aux;
     }
 
-    /**
-     * Recorre la cola del frente al fin SIN sacar nada y devuelve las pendientes en orden de atención (FIFO), O(n).
-     * Las canceladas siguen en la cola hasta que atenderSiguiente las descarta, por eso se filtra por estado.
-     */
     public Solicitud[] pendientesEnOrden() {
         int cantidad = 0;
         for (NodoCola actual = frente; actual != null; actual = actual.siguiente) {

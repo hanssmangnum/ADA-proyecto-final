@@ -105,7 +105,6 @@ public class GestorSoporte {
         return arbol.recorrerPorEstado(estado);
     }
 
-    /** El id que se asignará a la próxima solicitud. */
     public int getSiguienteId() { return siguienteId; }
 
     public int getTotalRegistradas() { return totalRegistradas; }
@@ -113,8 +112,6 @@ public class GestorSoporte {
     public int getEnAtencion() { return enAtencion; }
     public int getResueltas() { return resueltas; }
     public int getCanceladas() { return canceladas; }
-
-    // ---- Versiones de consola (MenuConsola): imprimen lo mismo que devuelven los métodos de arriba ----
 
     public void listarTodas(){
         imprimir(obtenerOrdenadas(true));
